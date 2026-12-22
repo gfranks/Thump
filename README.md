@@ -40,3 +40,7 @@ Hold ⌘ and drag to reorder items. If you hide everything, one Thump icon stays
 
 Temperatures, fans and power come from undocumented SMC keys, checked on an M5 Max Mac Studio. Other chips may name them
 differently, in which case those rows show "Not available" or are hidden. The battery item is untested on real hardware.
+
+## License
+
+[MIT](LICENSE)
