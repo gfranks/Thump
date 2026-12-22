@@ -114,11 +114,11 @@ if CommandLine.arguments.count > 1 {
     }
     save(VStack(alignment: .leading) {
         strip { _ in }
-        strip { $0.colorful = true }
-        strip { $0.colorful = true; $0.colorText = false; for m in details { $0[m].style = .graphAndValue } }
+        strip { $0.colorful = true; $0.colorText = true }
+        strip { $0.colorful = true; for m in details { $0[m].style = .graphAndValue } }
         strip { $0.colorful = true; $0.labels = false; for m in details { $0[m].style = m.styles.last! } }
     }, "menubar", dark: true)
-    save(strip { $0.colorful = true }, "menubar-light", dark: false)
+    save(strip { $0.colorful = true; $0.colorText = true }, "menubar-light", dark: false)
     defaults.removePersistentDomain(forName: suite)
 }
 print(failures == 0 ? "ALL PASSED" : "\(failures) FAILED")

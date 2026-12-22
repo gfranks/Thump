@@ -99,7 +99,7 @@ struct Settings: Codable, Equatable {
     var combined = false
     var colorful = false
     /// Also color text and labels. Only applies when `colorful` is on.
-    var colorText = true
+    var colorText = false
     var labels = true
     var interval = 2.0
     var fahrenheit = false
