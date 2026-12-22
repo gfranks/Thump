@@ -126,6 +126,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 }
 
+// Two launches at the same moment can both start, which would double every menu bar item. The lock is held until the process ends.
+let instanceLock = open(NSTemporaryDirectory() + "local.thump.lock", O_CREAT | O_RDWR | O_CLOEXEC | O_EXLOCK | O_NONBLOCK, 0o600)
+if instanceLock < 0, errno == EWOULDBLOCK { exit(0) }
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
