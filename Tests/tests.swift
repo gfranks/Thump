@@ -34,6 +34,10 @@ preferences.settings.combined = true
 preferences.settings[.gpu].enabled = true
 preferences.settings[.cpu].color = 0x123456
 check("settings survive relaunch", Preferences(defaults: defaults).settings == preferences.settings)
+var old = try! JSONSerialization.jsonObject(with: defaults.data(forKey: "settings")!) as! [String: Any]
+old["colorText"] = nil
+defaults.set(try! JSONSerialization.data(withJSONObject: old), forKey: "settings")
+check("settings from version 1.0 still load", Preferences(defaults: defaults).settings == preferences.settings)
 defaults.removePersistentDomain(forName: suite)
 check("color round trip", NSColor(hex: 0x3B9EFF).hex == 0x3B9EFF)
 
@@ -105,14 +109,16 @@ if CommandLine.arguments.count > 1 {
     func strip(_ edit: (inout Settings) -> Void) -> some View {
         var s = Settings()
         edit(&s)
-        let image = MenuBarRenderer.image(details.map { MenuBarContent($0, snapshot, monitor.history, s) }, colorful: s.colorful)
+        let image = MenuBarRenderer.image(details.map { MenuBarContent($0, snapshot, monitor.history, s) }, colorful: s.colorful, colorText: s.colorText)
         return Image(nsImage: image).foregroundStyle(.primary).padding(6)
     }
     save(VStack(alignment: .leading) {
         strip { _ in }
-        strip { $0.colorful = true; for m in details { $0[m].style = .graphAndValue } }
+        strip { $0.colorful = true }
+        strip { $0.colorful = true; $0.colorText = false; for m in details { $0[m].style = .graphAndValue } }
         strip { $0.colorful = true; $0.labels = false; for m in details { $0[m].style = m.styles.last! } }
     }, "menubar", dark: true)
+    save(strip { $0.colorful = true }, "menubar-light", dark: false)
     defaults.removePersistentDomain(forName: suite)
 }
 print(failures == 0 ? "ALL PASSED" : "\(failures) FAILED")

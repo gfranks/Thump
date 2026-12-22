@@ -98,6 +98,8 @@ struct Settings: Codable, Equatable {
     ]
     var combined = false
     var colorful = false
+    /// Also color text and labels. Only applies when `colorful` is on.
+    var colorText = true
     var labels = true
     var interval = 2.0
     var fahrenheit = false
@@ -110,6 +112,24 @@ struct Settings: Codable, Equatable {
     }
 
     var enabled: [Module] { Module.available.filter { self[$0].enabled } }
+}
+
+extension Settings {
+    /// Falls back per field, so settings saved by an older version survive new options being added.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        func load<T: Decodable>(_ value: inout T, _ key: CodingKeys) { value = (try? c.decodeIfPresent(T.self, forKey: key)) ?? value }
+        load(&modules, .modules)
+        load(&combined, .combined)
+        load(&colorful, .colorful)
+        load(&colorText, .colorText)
+        load(&labels, .labels)
+        load(&interval, .interval)
+        load(&fahrenheit, .fahrenheit)
+        load(&bits, .bits)
+        load(&sensorMetric, .sensorMetric)
+    }
 }
 
 final class Preferences: ObservableObject {

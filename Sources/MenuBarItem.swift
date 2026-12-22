@@ -74,12 +74,12 @@ enum MenuBarRenderer {
     static let graphWidth: CGFloat = 30
     private static let barWidth: CGFloat = 6, tagWidth: CGFloat = 5
 
-    static func image(_ items: [MenuBarContent], colorful: Bool) -> NSImage {
+    static func image(_ items: [MenuBarContent], colorful: Bool, colorText: Bool) -> NSImage {
         let width = items.map(width).reduce(0, +) + moduleGap * CGFloat(max(items.count - 1, 0))
         let image = NSImage(size: NSSize(width: ceil(width), height: height), flipped: false) { _ in
             var x: CGFloat = 0
             for item in items {
-                draw(item, at: x, colorful: colorful)
+                draw(item, at: x, colorful: colorful, colorText: colorText)
                 x += Self.width(item) + moduleGap
             }
             return true
@@ -104,15 +104,16 @@ enum MenuBarRenderer {
         return parts.reduce(0, +) + gap * CGFloat(max(parts.count - 1, 0))
     }
 
-    private static func draw(_ item: MenuBarContent, at start: CGFloat, colorful: Bool) {
+    private static func draw(_ item: MenuBarContent, at start: CGFloat, colorful: Bool, colorText: Bool) {
         let ink = colorful ? NSColor.labelColor : .black, accent = colorful ? item.color : .black
+        let text = colorText ? accent : ink
         var x = start
 
         if !item.tag.isEmpty {
             let font = NSFont.systemFont(ofSize: 6, weight: .bold)
             for (i, letter) in item.tag.enumerated() {
                 let s = String(letter) as NSString, w = s.size(withAttributes: [.font: font]).width
-                s.draw(at: NSPoint(x: x + (tagWidth - w) / 2, y: 10.4 - CGFloat(i) * 5.4), withAttributes: [.font: font, .foregroundColor: ink])
+                s.draw(at: NSPoint(x: x + (tagWidth - w) / 2, y: 10.4 - CGFloat(i) * 5.4), withAttributes: [.font: font, .foregroundColor: text])
             }
             x += tagWidth + gap
         }
@@ -147,7 +148,7 @@ enum MenuBarRenderer {
         for (i, line) in item.lines.enumerated() {
             let s = line as NSString, size = s.size(withAttributes: [.font: font])
             let y = item.lines.count > 1 ? (i == 0 ? 8 : -1.5) : (height - size.height) / 2
-            s.draw(at: NSPoint(x: x + width - size.width, y: y), withAttributes: [.font: font, .foregroundColor: ink])
+            s.draw(at: NSPoint(x: x + width - size.width, y: y), withAttributes: [.font: font, .foregroundColor: text])
         }
     }
 }

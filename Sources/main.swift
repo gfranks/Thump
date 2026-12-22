@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// Keyed by module, or "combined".
     private var items: [String: NSStatusItem] = [:]
     /// What each item last drew. macOS copies every redraw to every display, so skipping needless ones saves most of the work.
-    private var drawn: [String: (contents: [MenuBarContent], colorful: Bool)] = [:]
+    private var drawn: [String: (contents: [MenuBarContent], colorful: Bool, colorText: Bool)] = [:]
     private var popover: NSPopover?
     private var popoverModules: [Module] = []
     private var settingsWindow: NSWindow?
@@ -69,10 +69,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         func content(_ m: Module) -> MenuBarContent { MenuBarContent(m, monitor.snapshot, monitor.history, settings) }
         for (key, item) in items {
             let contents = key == Self.combinedKey ? enabled.map(content) : Module(rawValue: key).map { [content($0)] } ?? []
-            if let last = drawn[key], last.contents == contents, last.colorful == settings.colorful { continue }
-            drawn[key] = (contents, settings.colorful)
+            if let last = drawn[key], last.contents == contents, last.colorful == settings.colorful, last.colorText == settings.colorText { continue }
+            drawn[key] = (contents, settings.colorful, settings.colorText)
             let image = contents.isEmpty ? NSImage(systemSymbolName: "waveform.path.ecg", accessibilityDescription: "Thump")
-                : MenuBarRenderer.image(contents, colorful: settings.colorful)
+                : MenuBarRenderer.image(contents, colorful: settings.colorful, colorText: settings.colorText)
             item.button?.image = image
             item.button?.setAccessibilityLabel(image?.accessibilityDescription)
         }

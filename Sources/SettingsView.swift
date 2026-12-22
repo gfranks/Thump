@@ -30,6 +30,7 @@ struct SettingsView: View {
             Section("Appearance") {
                 Toggle("Combine into one menu bar item", isOn: $preferences.settings.combined)
                 Toggle("Use colors in the menu bar", isOn: $preferences.settings.colorful)
+                Toggle("Color the text too", isOn: $preferences.settings.colorText).disabled(!preferences.settings.colorful)
                 Toggle("Show labels", isOn: $preferences.settings.labels)
                 Picker("Sensors item shows", selection: $preferences.settings.sensorMetric) {
                     ForEach(SensorMetric.allCases, id: \.self) { Text($0.title).tag($0) }

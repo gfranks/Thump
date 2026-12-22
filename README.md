@@ -26,6 +26,7 @@ It needs no special permissions and makes no network requests.
 ## Settings
 
 Click any item, then the gear. Each item can be a value, graph, bar or a mix, in its own color.
+Turn on **Use colors in the menu bar** to show those colors there, on graphs alone or on the text too.
 Hold ⌘ and drag to reorder items. If you hide everything, one Thump icon stays so you can get back.
 
 <img src="Icon/settings.png" width="460" alt="Thump settings window">
